@@ -1,4 +1,10 @@
 <div align="center">
+  <img src="./andromeda_ascii_16x9_animated.svg" alt="Andromeda Galaxy ASCII Art" width="100%" />
+</div>
+
+<br />
+
+<div align="center">
 
 # 👋 Hi, I'm Sushil Patel
 
