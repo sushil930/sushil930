@@ -122,6 +122,7 @@ class _ReadmeHTMLInspector(HTMLParser):
         self.tag_stack: list[str] = []
         self.unmatched_ends: list[str] = []
         self.img_records: list[tuple[str, int, str | None]] = []
+        self.source_srcsets: list[str] = []
         self.href_links: list[str] = []
         self.tables: list[list[list[dict[str, object]]]] = []
         self._table_stack: list[list[list[dict[str, object]]]] = []
@@ -150,6 +151,8 @@ class _ReadmeHTMLInspector(HTMLParser):
             self.href_links.append(href)
             if not self_closing:
                 self._anchor_href_stack.append(href)
+        elif tag == "source" and "srcset" in attrs:
+            self.source_srcsets.append(attrs["srcset"])
         elif tag == "img":
             src = attrs.get("src", "")
             table_depth = len(self._table_stack)
@@ -242,7 +245,7 @@ class TestReadme(unittest.TestCase):
                 )
 
         repo_resolved = REPO_ROOT.resolve()
-        for raw_src in all_imgs:
+        for raw_src in all_imgs + self.inspector.source_srcsets:
             with self.subTest(src=raw_src):
                 lower = raw_src.lower()
                 self.assertFalse(

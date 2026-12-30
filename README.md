@@ -1,4 +1,10 @@
-<div align="center"><img src="./assets/banner.webp" alt="Sunlit water and foliage motion banner" width="100%" /></div>
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.webp" />
+    <img src="./assets/banner.webp" alt="Sunlit water and foliage motion banner" width="100%" />
+  </picture>
+</div>
 
 <br />
 
