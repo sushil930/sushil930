@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 116" width="880" height="116" role="img" aria-label="Sushil Patel — Frontend-focused Full-Stack Developer">
+  <rect x="0" y="0" width="880" height="116" fill="#0d1117"/>
+  <line x1="0" y1="8" x2="880" y2="8" stroke="#21262d" stroke-width="1"/>
+  <line x1="0" y1="108" x2="880" y2="108" stroke="#30363d" stroke-width="1"/>
+  <path d="M 0.5 14 L 0.5 8.5 M 879.5 14 L 879.5 8.5 M 0.5 102 L 0.5 107.5 M 879.5 102 L 879.5 107.5" fill="none" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="57" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="400" letter-spacing="-0.4" fill="#e6edf3">Sushil Patel</text>
+  <text x="852" y="50" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="500" letter-spacing="2.0"><tspan fill="#8b949e">FOLIO 00 </tspan><tspan fill="#4ecdc4">✦</tspan></text>
+  <text x="28" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="500" letter-spacing="2.0"><tspan fill="#4ecdc4">✦</tspan><tspan fill="#8b949e">  FRONTEND-FOCUSED FULL-STACK DEVELOPER</tspan></text>
+</svg>
