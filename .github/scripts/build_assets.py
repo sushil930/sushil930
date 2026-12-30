@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
@@ -10,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "assets"
+MASTHEAD_FONT_PATH = DEFAULT_OUTPUT_DIR / "beauty-nature.regular.otf"
 
 # Palette tokens (anchored to bg-color.png & assets/banner.webp)
 BG_CANVAS = "#0d1117"
@@ -141,23 +143,136 @@ def _bg_plate(width: int, height: int, *, border_rx: int | None = None) -> list[
     return lines
 
 
+class _CairoPathDataHeader(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_int), ("length", ctypes.c_int)]
+
+
+class _CairoPathDataPoint(ctypes.Structure):
+    _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double)]
+
+
+class _CairoPathData(ctypes.Union):
+    _fields_ = [("header", _CairoPathDataHeader), ("point", _CairoPathDataPoint)]
+
+
+class _CairoPath(ctypes.Structure):
+    _fields_ = [
+        ("status", ctypes.c_int),
+        ("data", ctypes.POINTER(_CairoPathData)),
+        ("num_data", ctypes.c_int),
+    ]
+
+
+def _text_to_svg_path(
+    text: str,
+    font_path: Path,
+    font_size: float,
+    x: float,
+    y: float,
+) -> str:
+    """Convert text in a local OTF/TTF font into an SVG path `d` string via FreeType + Cairo."""
+    if not font_path.is_file():
+        raise FileNotFoundError(f"Missing masthead font: {font_path}")
+
+    ft = ctypes.CDLL("libfreetype.so.6")
+    cairo_lib = ctypes.CDLL("libcairo.so.2")
+
+    cairo_lib.cairo_ft_font_face_create_for_ft_face.restype = ctypes.c_void_p
+    cairo_lib.cairo_ft_font_face_create_for_ft_face.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    cairo_lib.cairo_image_surface_create.restype = ctypes.c_void_p
+    cairo_lib.cairo_image_surface_create.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+    cairo_lib.cairo_create.restype = ctypes.c_void_p
+    cairo_lib.cairo_create.argtypes = [ctypes.c_void_p]
+    cairo_lib.cairo_set_font_face.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    cairo_lib.cairo_set_font_size.argtypes = [ctypes.c_void_p, ctypes.c_double]
+    cairo_lib.cairo_move_to.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double]
+    cairo_lib.cairo_text_path.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+    cairo_lib.cairo_copy_path.restype = ctypes.c_void_p
+    cairo_lib.cairo_copy_path.argtypes = [ctypes.c_void_p]
+    cairo_lib.cairo_path_destroy.argtypes = [ctypes.c_void_p]
+    cairo_lib.cairo_destroy.argtypes = [ctypes.c_void_p]
+    cairo_lib.cairo_surface_destroy.argtypes = [ctypes.c_void_p]
+    cairo_lib.cairo_font_face_destroy.argtypes = [ctypes.c_void_p]
+
+    ft_lib = ctypes.c_void_p()
+    ft_face = ctypes.c_void_p()
+    c_font_face = None
+    c_surface = None
+    cr = None
+    path_ptr = None
+
+    try:
+        if ft.FT_Init_FreeType(ctypes.byref(ft_lib)) != 0:
+            raise RuntimeError("Failed to initialize FreeType")
+        if ft.FT_New_Face(ft_lib, str(font_path).encode("utf-8"), 0, ctypes.byref(ft_face)) != 0:
+            raise RuntimeError(f"Failed to load font face: {font_path}")
+
+        c_font_face = cairo_lib.cairo_ft_font_face_create_for_ft_face(ft_face, 0)
+        if not c_font_face:
+            raise RuntimeError("Failed to create Cairo FreeType font face")
+
+        c_surface = cairo_lib.cairo_image_surface_create(0, 1, 1)
+        cr = cairo_lib.cairo_create(c_surface)
+        cairo_lib.cairo_set_font_face(cr, c_font_face)
+        cairo_lib.cairo_set_font_size(cr, float(font_size))
+        cairo_lib.cairo_move_to(cr, float(x), float(y))
+        cairo_lib.cairo_text_path(cr, text.encode("utf-8"))
+
+        path_ptr = cairo_lib.cairo_copy_path(cr)
+        path = ctypes.cast(path_ptr, ctypes.POINTER(_CairoPath)).contents
+        if path.status != 0:
+            raise RuntimeError(f"Cairo path extraction failed with status {path.status}")
+
+        cmds: list[str] = []
+        i = 0
+        while i < path.num_data:
+            hdr = path.data[i].header
+            if hdr.type == 0:  # CAIRO_PATH_MOVE_TO
+                p = path.data[i + 1].point
+                cmds.append(f"M{p.x:.1f} {p.y:.1f}")
+            elif hdr.type == 1:  # CAIRO_PATH_LINE_TO
+                p = path.data[i + 1].point
+                cmds.append(f"L{p.x:.1f} {p.y:.1f}")
+            elif hdr.type == 2:  # CAIRO_PATH_CURVE_TO
+                p1, p2, p3 = path.data[i + 1].point, path.data[i + 2].point, path.data[i + 3].point
+                cmds.append(f"C{p1.x:.1f} {p1.y:.1f} {p2.x:.1f} {p2.y:.1f} {p3.x:.1f} {p3.y:.1f}")
+            elif hdr.type == 3:  # CAIRO_PATH_CLOSE_PATH
+                cmds.append("Z")
+            i += hdr.length
+        return "".join(cmds)
+    finally:
+        if path_ptr:
+            cairo_lib.cairo_path_destroy(path_ptr)
+        if cr:
+            cairo_lib.cairo_destroy(cr)
+        if c_surface:
+            cairo_lib.cairo_surface_destroy(c_surface)
+        if c_font_face:
+            cairo_lib.cairo_font_face_destroy(c_font_face)
+        if ft_face:
+            ft.FT_Done_Face(ft_face)
+        if ft_lib:
+            ft.FT_Done_FreeType(ft_lib)
+
+
 def render_masthead_svg() -> str:
-    """Render the editorial serif masthead card on an explicit #0d1117 plate."""
+    """Render the editorial masthead card using outlined Beauty Nature display type on #0d1117."""
     width, height = 880, 116
-    lines = _bg_plate(width, height)
+    name_path = _text_to_svg_path("Sushil Patel", MASTHEAD_FONT_PATH, 52.0, 28.0, 62.0)
+    lines = ["<title>Sushil Patel</title>"]
+    lines.extend(_bg_plate(width, height))
     lines.extend(
         [
             f'<line x1="0" y1="8" x2="{width}" y2="8" stroke="{BORDER_SUBTLE}" stroke-width="1"/>',
             f'<line x1="0" y1="108" x2="{width}" y2="108" stroke="{BORDER_STRUCTURAL}" stroke-width="1"/>',
             f'<path d="M 0.5 14 L 0.5 8.5 M 879.5 14 L 879.5 8.5 M 0.5 102 L 0.5 107.5 M 879.5 102 L 879.5 107.5" '
             f'fill="none" stroke="{BORDER_STRUCTURAL}" stroke-width="1"/>',
-            f'<text x="28" y="57" font-family="{FONT_SERIF}" font-size="38" font-weight="400" '
-            f'letter-spacing="-0.4" fill="{TEXT_PRIMARY}">Sushil Patel</text>',
+            f'<path d="{name_path}" fill="{TEXT_PRIMARY}"/>',
             f'<text x="852" y="50" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" '
             f'font-weight="500" letter-spacing="2.0">'
             f'<tspan fill="{TEXT_SECONDARY}">FOLIO 00</tspan>'
             f'<tspan dx="6" fill="{ACCENT_TEAL}">✦</tspan></text>',
-            f'<text x="28" y="88" font-family="{FONT_MONO}" font-size="11.5" font-weight="500" '
+            f'<text x="28" y="92" font-family="{FONT_MONO}" font-size="11.5" font-weight="500" '
             f'letter-spacing="2.0">'
             f'<tspan fill="{ACCENT_TEAL}">✦</tspan>'
             f'<tspan dx="8" fill="{TEXT_SECONDARY}">FRONTEND-FOCUSED FULL-STACK DEVELOPER</tspan></text>',
