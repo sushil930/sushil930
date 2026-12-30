@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+import http.client
 import json
 import os
 from pathlib import Path
@@ -232,7 +233,14 @@ def fetch_github_stats(
             response = run_transport(payload, headers)
         except GitHubStatsError:
             raise
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        except (
+            urllib.error.HTTPError,
+            urllib.error.URLError,
+            http.client.HTTPException,
+            TimeoutError,
+            OSError,
+            ValueError,
+        ) as exc:
             raise GitHubStatsError(f"GitHub GraphQL request failed: {exc}") from exc
 
         if not isinstance(response, dict):
@@ -580,13 +588,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.sample:
         snapshot = _build_sample_snapshot(args.username)
     else:
-        token = (
-            os.environ.get("GH_STATS_TOKEN")
-            or os.environ.get("GITHUB_TOKEN")
-            or os.environ.get("GH_TOKEN")
-            or ""
-        )
-        if not token.strip():
+        token = ""
+        for env_key in ("GH_STATS_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"):
+            candidate = (os.environ.get(env_key) or "").strip()
+            if candidate:
+                token = candidate
+                break
+        if not token:
             print(
                 "Error: missing GitHub token (set GH_STATS_TOKEN or GITHUB_TOKEN, or pass --sample).",
                 file=sys.stderr,

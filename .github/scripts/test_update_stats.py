@@ -6,6 +6,8 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import contextlib
+import http.client
 import io
 import json
 import os
@@ -422,6 +424,121 @@ class TestFetchAndCLI(unittest.TestCase):
             self.assertNotEqual(rc, 0)
             self.assertEqual(out_path.read_text(encoding="utf-8"), sentinel)
 
+    def test_http_client_exception_wrapped_without_overwriting_output(self) -> None:
+        import update_stats  # noqa: PLC0415
+
+        def failing_transport(_payload: bytes, _headers: dict[str, str]) -> dict:
+            raise http.client.IncompleteRead(b"partial")
+
+        with self.assertRaises(update_stats.GitHubStatsError):
+            update_stats.fetch_github_stats("sushil930", "tok-123", transport=failing_transport)
+
+        sentinel = "<svg><!-- sentinel --></svg>\n"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_path = Path(tmpdir) / "stats.svg"
+            out_path.write_text(sentinel, encoding="utf-8")
+
+            stderr_buf = io.StringIO()
+            with mock.patch.dict(os.environ, {"GH_STATS_TOKEN": "tok"}, clear=True):
+                with mock.patch(
+                    "urllib.request.urlopen",
+                    side_effect=http.client.IncompleteRead(b"partial"),
+                ):
+                    with contextlib.redirect_stderr(stderr_buf):
+                        rc = update_stats.main(["--username", "sushil930", "--output", str(out_path)])
+            self.assertNotEqual(rc, 0)
+            self.assertIn("GitHub stats", stderr_buf.getvalue())
+            self.assertEqual(out_path.read_text(encoding="utf-8"), sentinel)
+
+    def test_whitespace_token_falls_back_cleanly(self) -> None:
+        import update_stats  # noqa: PLC0415
+
+        seen_auth: list[str] = []
+        valid_payload = json.dumps(
+            {
+                "data": {
+                    "user": {
+                        "contributionsCollection": {
+                            "totalCommitContributions": 10,
+                            "totalIssueContributions": 1,
+                            "totalPullRequestContributions": 2,
+                            "totalPullRequestReviewContributions": 3,
+                            "contributionCalendar": {"totalContributions": 16, "weeks": []},
+                        },
+                        "pullRequests": {"totalCount": 2},
+                        "repositories": {
+                            "totalCount": 1,
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [],
+                        },
+                    }
+                }
+            }
+        ).encode("utf-8")
+
+        class _FakeResp:
+            def read(self) -> bytes:
+                return valid_payload
+
+            def __enter__(self) -> _FakeResp:
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+        def fake_urlopen(req: object, timeout: int = 30) -> _FakeResp:
+            del timeout
+            seen_auth.append(req.get_header("Authorization"))  # type: ignore[attr-defined]
+            return _FakeResp()
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_path = Path(tmpdir) / "stats.svg"
+
+            # Whitespace-only GH_STATS_TOKEN falls back to trimmed GITHUB_TOKEN
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "GH_STATS_TOKEN": "   \t\n",
+                    "GITHUB_TOKEN": "  gh-fallback-token  ",
+                    "GH_TOKEN": "gh-third-token",
+                },
+                clear=True,
+            ):
+                with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                    rc = update_stats.main(["--username", "sushil930", "--output", str(out_path)])
+            self.assertEqual(rc, 0)
+            self.assertEqual(seen_auth[-1], "Bearer gh-fallback-token")
+            _assert_camo_safe_svg(self, out_path.read_text(encoding="utf-8"))
+
+            # Whitespace-only GH_STATS_TOKEN & GITHUB_TOKEN falls back to GH_TOKEN
+            with mock.patch.dict(
+                os.environ,
+                {
+                    "GH_STATS_TOKEN": "   ",
+                    "GITHUB_TOKEN": "\n\t",
+                    "GH_TOKEN": "  gh-third-token ",
+                },
+                clear=True,
+            ):
+                with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+                    rc = update_stats.main(["--username", "sushil930", "--output", str(out_path)])
+            self.assertEqual(rc, 0)
+            self.assertEqual(seen_auth[-1], "Bearer gh-third-token")
+
+            # All whitespace tokens still fail cleanly without touching output
+            sentinel = "<svg><!-- keep --></svg>\n"
+            out_path.write_text(sentinel, encoding="utf-8")
+            stderr_buf = io.StringIO()
+            with mock.patch.dict(
+                os.environ,
+                {"GH_STATS_TOKEN": " ", "GITHUB_TOKEN": "\t", "GH_TOKEN": "\n"},
+                clear=True,
+            ):
+                with contextlib.redirect_stderr(stderr_buf):
+                    rc = update_stats.main(["--username", "sushil930", "--output", str(out_path)])
+            self.assertNotEqual(rc, 0)
+            self.assertEqual(out_path.read_text(encoding="utf-8"), sentinel)
+
     def test_cli_sample_and_workflow_contract(self) -> None:
         import update_stats  # noqa: PLC0415
 
@@ -444,6 +561,9 @@ class TestFetchAndCLI(unittest.TestCase):
             "paths-ignore",
             "assets/stats.svg",
             "contents: write",
+            "concurrency:",
+            "group: update-stats",
+            "cancel-in-progress: false",
             "secrets.GH_STATS_TOKEN || github.token",
             "[skip ci]",
         ):

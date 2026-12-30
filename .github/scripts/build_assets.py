@@ -155,12 +155,12 @@ def render_masthead_svg() -> str:
             f'letter-spacing="-0.4" fill="{TEXT_PRIMARY}">Sushil Patel</text>',
             f'<text x="852" y="50" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" '
             f'font-weight="500" letter-spacing="2.0">'
-            f'<tspan fill="{TEXT_SECONDARY}">FOLIO 00 </tspan>'
-            f'<tspan fill="{ACCENT_TEAL}">✦</tspan></text>',
+            f'<tspan fill="{TEXT_SECONDARY}">FOLIO 00</tspan>'
+            f'<tspan dx="6" fill="{ACCENT_TEAL}">✦</tspan></text>',
             f'<text x="28" y="88" font-family="{FONT_MONO}" font-size="11.5" font-weight="500" '
             f'letter-spacing="2.0">'
             f'<tspan fill="{ACCENT_TEAL}">✦</tspan>'
-            f'<tspan fill="{TEXT_SECONDARY}">  FRONTEND-FOCUSED FULL-STACK DEVELOPER</tspan></text>',
+            f'<tspan dx="8" fill="{TEXT_SECONDARY}">FRONTEND-FOCUSED FULL-STACK DEVELOPER</tspan></text>',
         ]
     )
     return _wrap_svg(width, height, "Sushil Patel — Frontend-focused Full-Stack Developer", lines)
