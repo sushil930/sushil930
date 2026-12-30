@@ -1,121 +1,106 @@
-<div align="center">
-  <img src="./andromeda_ascii_16x9_animated.svg" alt="Andromeda Galaxy ASCII Art" width="100%" />
-</div>
+<div align="center"><img src="./assets/banner.webp" alt="Sunlit water and foliage motion banner" width="100%" /></div>
 
 <br />
 
-<div align="center">
-
-# 👋 Hi, I'm Sushil Patel
-
-### Frontend-focused Full-Stack Developer
-
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=0E75B6&center=true&vCenter=true&width=435&lines=Frontend-focused+Full-Stack+Developer;Building+fast%2C+accessible+web+apps;Exploring+AI+%26+Data+Science)](https://git.io/typing-svg)
-
-I build fast, accessible, and user-friendly web experiences with modern JavaScript technologies — and I'm increasingly bringing data and AI into the products I make.
-
 <p>
-  <a href="https://github.com/sushil930">
-    <img src="https://komarev.com/ghpvc/?username=sushil930&label=Profile%20views&color=0e75b6&style=flat" alt="Profile views" />
-  </a>
-  <a href="https://github.com/sushil930?tab=followers">
-    <img src="https://img.shields.io/github/followers/sushil930?label=Followers&style=flat&color=0e75b6" alt="GitHub followers" />
-  </a>
-  <a href="https://github.com/sushil930?tab=repositories">
-    <img src="https://img.shields.io/badge/Repositories-38-0e75b6?style=flat" alt="Public repositories" />
-  </a>
+  <img src="./assets/masthead.svg" alt="Sushil Patel — Frontend-focused Full-Stack Developer" width="100%" />
 </p>
 
-</div>
-
----
-
-## 🚀 About Me
-
-- 💻 Frontend-focused developer with full-stack experience
-- ⚛️ Building applications with React, Next.js, Node.js, and Python
-- 🎨 Interested in clean UI, design systems, and great user experiences
-- 🤖 Exploring practical AI integrations and developer tools
-- 📊 Currently studying Data Science using Python — statistics, regression, and real-world datasets
-- 🌱 Always learning, experimenting, and improving
-
----
-
-## ⭐ Featured Projects
-
-| Project | What it is | Built with |
-| --- | --- | --- |
-| [AI-Career-Forge](https://github.com/sushil930/AI-Career-Forge) | Full-stack AI platform to build, analyse, and match resumes with job descriptions | React, TypeScript, Express, Firebase, Google Generative AI |
-| [House Price Intelligence System](https://github.com/sushil930/house-price-intelligence-system) | End-to-end data science project on real Bengaluru house-price data (13,320 rows) — cleaning, outlier filtering, regression, and hypothesis testing | Python, Pandas, scikit-learn, Streamlit |
-| [Sushil.dev](https://github.com/sushil930/Sushil.dev) | Interactive portfolio — more than a portfolio, it's an experience you can play with | React, TypeScript, Tailwind CSS |
-| [dear-reader](https://github.com/sushil930/dear-reader) | Calm, diary-style blog platform exploring psychology, self-awareness, and mindful living | React, TypeScript, Tailwind CSS, Express |
-| [PassKeyForge](https://github.com/sushil930/PassKeyForge) | See how strong a password really is, in real time, with estimated crack time | JavaScript, Tailwind CSS, zxcvbn |
-
-> 💡 Want the full list? Browse [all my repositories](https://github.com/sushil930?tab=repositories).
-
----
-
-## 🧰 Tech Stack
-
-### Frontend
-
 <p>
-  <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,vite" alt="Frontend technologies" />
+  I build fast, thoughtful, and accessible web experiences with modern JavaScript technologies — increasingly blending data and AI into the products I make.
 </p>
 
-### Backend & Databases
-
 <p>
-  <img src="https://skillicons.dev/icons?i=nodejs,express,python,django,postgres,mysql,firebase,supabase" alt="Backend and database technologies" />
+  <a href="https://sushil930.github.io">Portfolio</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/devsushil/">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="mailto:sushilpatel5113@gmail.com">Email</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sushil930">GitHub</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sushil930?tab=repositories">Repositories</a>
 </p>
 
-### Data Science & AI
+<br />
 
 <p>
-  <img src="https://skillicons.dev/icons?i=python" alt="Python" />
-  <img src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" />
-  <img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy" />
-  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="scikit-learn" />
-  <img src="https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white" alt="Jupyter" />
+  <img src="./assets/rule-projects.svg" alt="01 Highlighted Projects" width="100%" />
 </p>
 
-### Tools & Platforms
+<table>
+  <tr>
+    <td width="100%" valign="top">
+      <a href="https://github.com/sushil930/Sushil.dev"><img src="./assets/projects/frame-01-lead.png" alt="01 — Sushil.dev" width="100%" /></a>
+      <br />
+      <sub><code>01</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/Sushil.dev">Sushil.dev</a></strong>
+      <br />
+      Interactive portfolio — more than a portfolio, it's an experience you can play with.
+      <br />
+      <sub>React · TypeScript · Tailwind CSS</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sushil930/AI-Career-Forge"><img src="./assets/projects/frame-02.png" alt="02 — AI-Career-Forge" width="100%" /></a>
+      <br />
+      <sub><code>02</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/AI-Career-Forge">AI-Career-Forge</a></strong>
+      <br />
+      Full-stack AI platform to build, analyse, and match resumes with job descriptions.
+      <br />
+      <sub>React · TypeScript · Express · Firebase · Google Generative AI</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sushil930/house-price-intelligence-system"><img src="./assets/projects/frame-03.png" alt="03 — House Price Intelligence System" width="100%" /></a>
+      <br />
+      <sub><code>03</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/house-price-intelligence-system">House Price Intelligence System</a></strong>
+      <br />
+      End-to-end data science project on 13,320 Bengaluru house-price records — cleaning, outlier filtering, regression, and hypothesis testing.
+      <br />
+      <sub>Python · Pandas · scikit-learn · Streamlit</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sushil930/dear-reader"><img src="./assets/projects/frame-04.png" alt="04 — dear-reader" width="100%" /></a>
+      <br />
+      <sub><code>04</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/dear-reader">dear-reader</a></strong>
+      <br />
+      Calm, diary-style blog platform exploring psychology, self-awareness, and mindful living.
+      <br />
+      <sub>React · TypeScript · Tailwind CSS · Express</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/sushil930/PassKeyForge"><img src="./assets/projects/frame-05.png" alt="05 — PassKeyForge" width="100%" /></a>
+      <br />
+      <sub><code>05</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/PassKeyForge">PassKeyForge</a></strong>
+      <br />
+      Real-time password strength analyser with estimated crack-time feedback.
+      <br />
+      <sub>JavaScript · Tailwind CSS · zxcvbn</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="right">
+  <sub><a href="https://github.com/sushil930?tab=repositories">Browse all repositories →</a></sub>
+</p>
+
+<br />
 
 <p>
-  <img src="https://skillicons.dev/icons?i=git,github,vercel,figma,vscode" alt="Tools and platforms" />
+  <img src="./assets/rule-stack.svg" alt="02 Stack" width="100%" />
 </p>
 
----
+<p>
+  <img src="./assets/stack.svg" alt="Tech Stack Index" width="100%" />
+</p>
 
-## 📊 GitHub Activity
+<br />
 
-<div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=sushil930&show_icons=true&hide_border=true&theme=github_dark&rank_icon=github" height="170" alt="GitHub statistics" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=sushil930&layout=compact&hide_border=true&theme=github_dark" height="170" alt="Top languages" />
-</div>
+<p>
+  <img src="./assets/rule-stats.svg" alt="03 GitHub Stats" width="100%" />
+</p>
 
-<div align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=sushil930&hide_border=true&theme=github-dark-blue" alt="GitHub contribution streak" />
-</div>
-
-<div align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=sushil930&theme=github-dark&hide_border=true" alt="GitHub contribution activity graph" />
-</div>
-
----
-
-## 🤝 Let's Connect
-
-<div align="center">
-
-I'm open to collaboration, interesting ideas, and opportunities to build useful products.
-
-<a href="https://github.com/sushil930">
-  <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-</a>
-
-</div>
-
-<div align="center">
-  <sub>Thanks for visiting my profile ✨</sub>
-</div>
+<p>
+  <img src="./assets/stats.svg" alt="GitHub Telemetry" width="100%" />
+</p>
