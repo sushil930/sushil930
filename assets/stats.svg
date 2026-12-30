@@ -17,10 +17,10 @@
   <text x="38" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.4" fill="#8b949e">OVERVIEW</text>
   <text x="264" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="500" letter-spacing="0.8" fill="#7d8590">@sushil930</text>
   <text x="28" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e">Contributions</text>
-  <text x="264" y="72" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#e6edf3">247</text>
+  <text x="264" y="72" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#e6edf3">312</text>
   <line x1="28" y1="82" x2="264" y2="82" stroke="#21262d" stroke-width="1"/>
   <text x="28" y="101" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e">Pull Requests</text>
-  <text x="264" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#e6edf3">16</text>
+  <text x="264" y="101" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#e6edf3">21</text>
   <line x1="28" y1="111" x2="264" y2="111" stroke="#21262d" stroke-width="1"/>
   <text x="28" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#8b949e">Repositories</text>
   <text x="264" y="130" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#e6edf3">40</text>
