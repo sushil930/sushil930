@@ -57,7 +57,6 @@ CONFIRMED_MASTHEAD_LINKS = (
     "https://sushil930.github.io",
     "https://www.linkedin.com/in/devsushil/",
     "mailto:sushilpatel5113@gmail.com",
-    "https://github.com/sushil930",
     "https://github.com/sushil930?tab=repositories",
 )
 

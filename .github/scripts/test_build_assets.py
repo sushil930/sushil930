@@ -122,12 +122,15 @@ class TestCommittedAssets(unittest.TestCase):
         path = REPO_ROOT / "assets" / "stack.svg"
         self.assertTrue(path.is_file(), f"Missing SVG: {path}")
         root = ET.fromstring(path.read_text(encoding="utf-8"))
-        self.assertEqual(root.attrib.get("viewBox"), "0 0 880 196")
+        vb = (root.attrib.get("viewBox") or "").split()
+        self.assertEqual(len(vb), 4)
+        self.assertEqual(vb[:3], ["0", "0", "880"])
         self.assertTrue(_has_bg_rect(root, "#0d1117"), "stack.svg must paint #0d1117 background rect")
         text = _collect_text(root)
         for category, items in EXPECTED_STACK_ROWS.items():
             self.assertIn(category, text)
-            self.assertIn(items, text)
+            for item in items.split("·"):
+                self.assertIn(item.strip(), text)
 
     def test_rule_svgs_indices_labels_and_ornament(self) -> None:
         expected = [

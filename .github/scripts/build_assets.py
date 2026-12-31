@@ -305,62 +305,129 @@ def render_rule_svg(index: str, label: str) -> str:
     return _wrap_svg(width, height, f"{index} / {label}", lines)
 
 
-STACK_CATEGORY_ICONS: dict[str, str] = {
-    "FRONTEND": (
-        '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/>'
-        '<line x1="1.5" y1="6" x2="14.5" y2="6"/>'
-        '<line x1="6" y1="6" x2="6" y2="13.5"/>'
-    ),
-    "BACKEND & DATA": (
-        '<ellipse cx="8" cy="4" rx="5.5" ry="2.2"/>'
-        '<path d="M 2.5 4 L 2.5 12 C 2.5 13.2 4.96 14.2 8 14.2 C 11.04 14.2 13.5 13.2 13.5 12 L 13.5 4"/>'
-        '<path d="M 2.5 8 C 2.5 9.2 4.96 10.2 8 10.2 C 11.04 10.2 13.5 9.2 13.5 8"/>'
-    ),
-    "DATA SCIENCE & AI": (
-        '<circle cx="8" cy="3.2" r="1.6"/>'
-        '<circle cx="3.2" cy="12" r="1.6"/>'
-        '<circle cx="12.8" cy="12" r="1.6"/>'
-        '<line x1="7.2" y1="4.6" x2="4" y2="10.5"/>'
-        '<line x1="8.8" y1="4.6" x2="12" y2="10.5"/>'
-        '<line x1="4.9" y1="12" x2="11.1" y2="12"/>'
-    ),
-    "TOOLS": (
-        '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/>'
-        '<path d="M 4.8 6.4 L 7.2 8.5 L 4.8 10.6"/>'
-        '<line x1="8.8" y1="10.6" x2="11.4" y2="10.6"/>'
-    ),
+TECH_ICON_PATHS: dict[str, str] = {
+    "HTML": '<path d="M 2.5 2 L 13.5 2 L 12.4 12.2 L 8 13.8 L 3.6 12.2 Z"/><path d="M 5.4 5.5 L 10.6 5.5 L 10.3 8.2 L 5.8 8.2 L 6 10.2 L 8 10.9 L 10 10.2"/>',
+    "CSS": '<path d="M 2.5 2 L 13.5 2 L 12.4 12.2 L 8 13.8 L 3.6 12.2 Z"/><path d="M 5.5 5.4 L 10.5 5.4 L 10.1 8.1 L 5.9 8.1 M 6 10.2 L 8 11 L 10 10.2"/>',
+    "JavaScript": '<rect x="2" y="2" width="12" height="12" rx="2"/><path d="M 7.1 6.2 L 7.1 10.4 C 7.1 11.2 6.5 11.7 5.7 11.7 C 5.1 11.7 4.7 11.4 4.5 10.9"/><path d="M 11.5 7.2 C 11.2 6.6 10.6 6.3 9.9 6.3 C 9.1 6.3 8.5 6.8 8.5 7.5 C 8.5 8.2 9.1 8.5 10.1 8.8 C 11.1 9.1 11.6 9.5 11.6 10.3 C 11.6 11.1 10.9 11.7 9.9 11.7 C 9.1 11.7 8.5 11.3 8.2 10.6"/>',
+    "TypeScript": '<rect x="2" y="2" width="12" height="12" rx="2"/><path d="M 4.4 6.5 L 8.2 6.5 M 6.3 6.5 L 6.3 11.5"/><path d="M 11.8 7.3 C 11.5 6.7 10.9 6.4 10.2 6.4 C 9.4 6.4 8.9 6.9 8.9 7.5 C 8.9 8.2 9.5 8.5 10.4 8.8 C 11.3 9.1 11.9 9.5 11.9 10.2 C 11.9 11 11.2 11.6 10.2 11.6 C 9.4 11.6 8.8 11.2 8.5 10.5"/>',
+    "React": '<circle cx="8" cy="8" r="1.2" fill="#4ecdc4" stroke="none"/><ellipse cx="8" cy="8" rx="6.2" ry="2.4"/><ellipse cx="8" cy="8" rx="6.2" ry="2.4" transform="rotate(60 8 8)"/><ellipse cx="8" cy="8" rx="6.2" ry="2.4" transform="rotate(120 8 8)"/>',
+    "Next.js": '<circle cx="8" cy="8" r="6"/><path d="M 5.6 10.8 L 5.6 5.2 L 10.9 11.8 M 10.4 5.2 L 10.4 8.4"/>',
+    "Tailwind CSS": '<path d="M 2 7 C 3.2 4.6 5 3.6 7 4.2 C 8.6 4.7 9.4 6 10.8 6.4 C 12.2 6.8 13.4 6.2 14 5"/><path d="M 2 11.2 C 3.2 8.8 5 7.8 7 8.4 C 8.6 8.9 9.4 10.2 10.8 10.6 C 12.2 11 13.4 10.4 14 9.2"/>',
+    "Vite": '<path d="M 2.3 3.2 L 8 13.8 L 13.7 3.2 L 8 4.9 Z"/><path d="M 9.3 3.8 L 7.4 8.6 L 9.8 8.2 L 7.6 12"/>',
+    "Node.js": '<path d="M 8 1.8 L 13.4 4.9 L 13.4 11.1 L 8 14.2 L 2.6 11.1 L 2.6 4.9 Z"/><circle cx="8" cy="8" r="2.2"/>',
+    "Express": '<path d="M 2.4 10.4 L 6.6 10.4 C 6.6 8.1 5.6 6.7 4.2 6.7 C 2.9 6.7 2.2 7.8 2.2 9.1 C 2.2 10.6 3.1 11.7 4.6 11.7 C 5.5 11.7 6.1 11.4 6.5 10.9"/><path d="M 8.9 6.8 L 13.4 11.6 M 13.4 6.8 L 8.9 11.6"/>',
+    "Python": '<path d="M 8 2 C 5.4 2 5 3.1 5 4.4 L 5 6.4 L 10.6 6.4 L 10.6 7.4 L 3.8 7.4 C 2.5 7.4 2 8.4 2 10.2 C 2 11.9 2.7 12.8 4.1 12.8 L 5.6 12.8 L 5.6 10.6 C 5.6 9.3 6.5 8.6 8 8.6 L 11 8.6 C 12.3 8.6 13 7.7 13 6.3 L 13 4.4 C 13 2.9 11.4 2 8 2 Z"/><path d="M 8 14 C 10.6 14 11 12.9 11 11.6 L 11 9.6 L 5.4 9.6"/>',
+    "Django": '<rect x="2" y="2" width="12" height="12" rx="2"/><path d="M 7.1 4.5 L 7.1 10.8 C 6.5 11.1 5.9 11.2 5.3 11.1 C 4.3 10.9 3.8 10.1 3.8 9.1 C 3.8 8 4.5 7.3 5.7 7.3 C 6.2 7.3 6.7 7.4 7.1 7.6"/><path d="M 10.4 7.2 L 10.4 11 C 10.4 11.9 10 12.4 9.2 12.7"/><circle cx="10.4" cy="5.1" r="0.5" fill="#4ecdc4" stroke="none"/>',
+    "PostgreSQL": '<ellipse cx="8" cy="4.2" rx="5.2" ry="2"/><path d="M 2.8 4.2 L 2.8 11.6 C 2.8 12.7 5.1 13.6 8 13.6 C 10.9 13.6 13.2 12.7 13.2 11.6 L 13.2 4.2"/><path d="M 2.8 7.9 C 2.8 9 5.1 9.9 8 9.9 C 10.9 9.9 13.2 9 13.2 7.9"/>',
+    "MySQL": '<path d="M 2.5 11.4 C 3.4 7.3 5.4 4.2 8.2 3.3 C 10.2 2.7 11.8 3.6 12.6 5.2 C 13.2 6.5 13.1 8.5 11.8 9.5 C 10.8 10.3 9.7 10.1 9.1 9.4"/><path d="M 3.8 12.5 L 13.2 12.5"/><circle cx="10.4" cy="5.9" r="0.6" fill="#4ecdc4" stroke="none"/>',
+    "Firebase": '<path d="M 3.8 11.9 L 5.6 2.8 L 8.2 7.5 L 10.8 4.6 L 12.6 11.9 L 8 14.2 Z"/><path d="M 3.8 11.9 L 10.8 4.6"/>',
+    "Supabase": '<path d="M 9.1 2.2 L 3.4 9 L 8 9 L 6.9 13.8 L 12.6 7 L 8 7 Z"/>',
+    "Pandas": '<line x1="4.4" y1="3" x2="4.4" y2="13"/><line x1="7.4" y1="2.4" x2="7.4" y2="8.6"/><line x1="7.4" y1="10.4" x2="7.4" y2="13.6"/><line x1="10.4" y1="3" x2="10.4" y2="6.2"/><line x1="10.4" y1="8" x2="10.4" y2="13.6"/><line x1="13" y1="3.6" x2="13" y2="12.4"/>',
+    "NumPy": '<path d="M 8 1.9 L 13.3 5 L 13.3 11 L 8 14.1 L 2.7 11 L 2.7 5 Z"/><path d="M 8 1.9 L 8 8 M 8 8 L 13.3 5 M 8 8 L 2.7 5 M 8 8 L 8 14.1"/>',
+    "scikit-learn": '<circle cx="8" cy="3.6" r="1.6"/><circle cx="3.6" cy="11.8" r="1.6"/><circle cx="12.4" cy="11.8" r="1.6"/><line x1="7.2" y1="5" x2="4.4" y2="10.4"/><line x1="8.8" y1="5" x2="11.6" y2="10.4"/><line x1="5.2" y1="11.8" x2="10.8" y2="11.8"/>',
+    "Jupyter": '<ellipse cx="8" cy="8" rx="6" ry="2.2"/><circle cx="12.2" cy="3.3" r="1.2"/><circle cx="3.6" cy="12.2" r="1"/>',
+    "Streamlit": '<path d="M 2.3 11.4 L 3.8 5.2 L 6.6 8.3 L 8 4.4 L 9.4 8.3 L 12.2 5.2 L 13.7 11.4 Z"/><line x1="2.8" y1="12.8" x2="13.2" y2="12.8"/>',
+    "Google Generative AI": '<path d="M 8 1.8 C 8.4 5.7 10.3 7.6 14.2 8 C 10.3 8.4 8.4 10.3 8 14.2 C 7.6 10.3 5.7 8.4 1.8 8 C 5.7 7.6 7.6 5.7 8 1.8 Z"/>',
+    "Git": '<circle cx="5" cy="4" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="11.5" cy="5.6" r="1.4"/><line x1="5" y1="5.4" x2="5" y2="10.6"/><path d="M 11.5 7 C 11.5 9.1 9.5 9.6 6.4 9.6"/>',
+    "GitHub": '<circle cx="8" cy="8" r="6"/><path d="M 6.1 13.6 L 6.1 11.5 C 4.5 11.9 4.1 10.7 4.1 10.7 C 3.8 10 3.4 9.8 3.4 9.8 C 2.9 9.5 3.5 9.5 3.5 9.5 C 4.1 9.5 4.4 10.1 4.4 10.1 C 4.9 10.9 5.6 10.7 6.1 10.5 C 6.1 10.1 6.3 9.8 6.5 9.6 C 5.2 9.4 3.9 8.9 3.9 6.8 C 3.9 6.2 4.1 5.7 4.5 5.3 C 4.4 5.1 4.2 4.5 4.5 3.7 C 4.5 3.7 5 3.5 6.1 4.3 C 6.7 4.1 7.4 4 8 4 C 8.6 4 9.3 4.1 9.9 4.3 C 11 3.5 11.5 3.7 11.5 3.7 C 11.8 4.5 11.6 5.1 11.5 5.3 C 11.9 5.7 12.1 6.2 12.1 6.8 C 12.1 8.9 10.8 9.4 9.5 9.6 C 9.7 9.8 9.9 10.2 9.9 10.8 L 9.9 13.6"/>',
+    "Vercel": '<path d="M 8 2.8 L 13.8 12.8 L 2.2 12.8 Z"/>',
+    "Figma": '<path d="M 8 2.2 L 5.8 2.2 C 4.7 2.2 3.9 3 3.9 4.1 C 3.9 5.2 4.7 6 5.8 6 L 8 6 Z"/><path d="M 8 2.2 L 10.2 2.2 C 11.3 2.2 12.1 3 12.1 4.1 C 12.1 5.2 11.3 6 10.2 6 L 8 6 Z"/><path d="M 8 6 L 5.8 6 C 4.7 6 3.9 6.8 3.9 7.9 C 3.9 9 4.7 9.8 5.8 9.8 L 8 9.8 Z"/><circle cx="10.1" cy="7.9" r="1.9"/><path d="M 8 9.8 L 5.8 9.8 C 4.7 9.8 3.9 10.6 3.9 11.7 C 3.9 12.8 4.7 13.6 5.8 13.6 C 6.9 13.6 8 12.8 8 11.7 Z"/>',
+    "VS Code": '<path d="M 10.9 2.2 L 13.5 3.5 L 13.5 12.5 L 10.9 13.8 L 5.3 8.9 L 3.1 10.6 L 2 9.8 L 4.3 8 L 2 6.2 L 3.1 5.4 L 5.3 7.1 Z"/><line x1="10.9" y1="2.2" x2="10.9" y2="13.8"/>',
 }
 
 
+def _estimate_chip_width(label: str) -> int:
+    """Estimate proportional SVG pill width for a 13px icon + 12px sans-serif tech label."""
+    width = 0.0
+    for ch in label:
+        if ch in "MW":
+            width += 10.6
+        elif ch in "mw":
+            width += 9.8
+        elif ch in "QOHNGDUCKBRAP":
+            width += 8.6
+        elif ch.isupper():
+            width += 7.6
+        elif ch in "iljtfrI.,- ":
+            width += 4.2
+        else:
+            width += 6.7
+    return max(56, int(round(27 + width + 12)))
+
+
 def render_stack_svg() -> str:
-    """Render the 4-row categorized Stack index aligned to 880x196."""
-    width, height = 880, 196
+    """Render the 4-row categorized Stack index with inline tech icons."""
+    width = 880
+    chip_h = 26
+    chip_gap_x = 8
+    chip_gap_y = 8
+    content_x = 224
+    content_right = 856
+    pad_top = 18
+    row_pad_y = 14
+
+    layout_rows: list[tuple[str, list[list[tuple[str, int]]]]] = []
+    for category, raw_items in STACK_ROWS:
+        names = [name.strip() for name in raw_items.split("·") if name.strip()]
+        wrapped: list[list[tuple[str, int]]] = [[]]
+        cursor_x = content_x
+        for name in names:
+            cw = _estimate_chip_width(name)
+            if wrapped[-1] and cursor_x + cw > content_right:
+                wrapped.append([])
+                cursor_x = content_x
+            wrapped[-1].append((name, cw))
+            cursor_x += cw + chip_gap_x
+        layout_rows.append((category, wrapped))
+
+    section_heights = [
+        len(wrapped) * chip_h + (len(wrapped) - 1) * chip_gap_y + 2 * row_pad_y
+        for _, wrapped in layout_rows
+    ]
+    height = pad_top + sum(section_heights) + pad_top
+
     lines = _bg_plate(width, height, border_rx=6)
     lines.append(
-        f'<line x1="212" y1="24" x2="212" y2="172" stroke="{BORDER_SUBTLE}" stroke-width="1"/>'
+        f'<line x1="204" y1="22" x2="204" y2="{height - 22}" stroke="{BORDER_SUBTLE}" stroke-width="1"/>'
     )
 
-    row_ys = (42, 82, 122, 162)
-    divider_ys = (60, 100, 140)
-    for div_y in divider_ys:
-        lines.append(
-            f'<line x1="24" y1="{div_y}" x2="856" y2="{div_y}" '
-            f'stroke="{BORDER_SUBTLE}" stroke-width="1"/>'
-        )
+    y = pad_top
+    for idx, ((category, wrapped), sec_h) in enumerate(zip(layout_rows, section_heights)):
+        if idx > 0:
+            lines.append(
+                f'<line x1="24" y1="{y}" x2="856" y2="{y}" stroke="{BORDER_SUBTLE}" stroke-width="1"/>'
+            )
 
-    for row_y, (category, items) in zip(row_ys, STACK_ROWS):
-        icon_markup = STACK_CATEGORY_ICONS.get(category, "")
+        label_y = y + sec_h // 2 + 4
         lines.extend(
             [
-                f'<g transform="translate(24, {row_y - 12})" fill="none" stroke="{ACCENT_TEAL}" '
-                f'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{icon_markup}</g>',
-                f'<text x="48" y="{row_y}" font-family="{FONT_MONO}" font-size="11" '
+                f'<rect x="24" y="{label_y - 10}" width="2" height="11" rx="1" fill="{ACCENT_TEAL}"/>',
+                f'<text x="36" y="{label_y}" font-family="{FONT_MONO}" font-size="11" '
                 f'font-weight="600" letter-spacing="1.4" fill="{TEXT_SECONDARY}">'
                 f"{_escape(category)}</text>",
-                f'<text x="230" y="{row_y}" font-family="{FONT_SANS}" font-size="13.5" '
-                f'font-weight="400" fill="{TEXT_PRIMARY}">{_escape(items)}</text>',
             ]
         )
+
+        cy = y + row_pad_y
+        for line_items in wrapped:
+            cx = content_x
+            for name, cw in line_items:
+                icon_svg = TECH_ICON_PATHS.get(name, '<circle cx="8" cy="8" r="4"/>')
+                lines.extend(
+                    [
+                        f'<rect x="{cx}" y="{cy}" width="{cw}" height="{chip_h}" rx="4" '
+                        f'fill="{BG_ELEVATED}" stroke="{BORDER_STRUCTURAL}" stroke-width="1"/>',
+                        f'<g transform="translate({cx + 8}, {cy + 6}) scale(0.875)" fill="none" '
+                        f'stroke="{ACCENT_TEAL}" stroke-width="1.35" stroke-linecap="round" '
+                        f'stroke-linejoin="round">{icon_svg}</g>',
+                        f'<text x="{cx + 27}" y="{cy + 17.5}" font-family="{FONT_SANS}" '
+                        f'font-size="12" font-weight="400" fill="{TEXT_PRIMARY}">'
+                        f"{_escape(name)}</text>",
+                    ]
+                )
+                cx += cw + chip_gap_x
+            cy += chip_h + chip_gap_y
+        y += sec_h
 
     return _wrap_svg(width, height, "Tech Stack Index", lines)
 
