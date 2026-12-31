@@ -13,15 +13,15 @@
 </p>
 
 <p>
-  I build fast, thoughtful, and accessible web experiences with modern JavaScript technologies — increasingly blending data and AI into the products I make.
+  I build web apps with React, TypeScript, and Node.js, and I've been adding more Python, data work, and AI into the things I ship. Lately I've also been experimenting with Rust on the desktop.
 </p>
 
 <p>
-  <a href="https://sushil930.github.io">Portfolio</a> &nbsp;·&nbsp;
-  <a href="https://www.linkedin.com/in/devsushil/">LinkedIn</a> &nbsp;·&nbsp;
-  <a href="mailto:sushilpatel5113@gmail.com">Email</a> &nbsp;·&nbsp;
-  <a href="https://github.com/sushil930">GitHub</a> &nbsp;·&nbsp;
-  <a href="https://github.com/sushil930?tab=repositories">Repositories</a>
+  <a href="https://sushil930.github.io"><img src="./assets/icons/globe.svg" width="13" height="13" alt="" /> Portfolio</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/devsushil/"><img src="./assets/icons/linkedin.svg" width="13" height="13" alt="" /> LinkedIn</a> &nbsp;·&nbsp;
+  <a href="mailto:sushilpatel5113@gmail.com"><img src="./assets/icons/mail.svg" width="13" height="13" alt="" /> Email</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sushil930"><img src="./assets/icons/github.svg" width="13" height="13" alt="" /> GitHub</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sushil930?tab=repositories"><img src="./assets/icons/folder.svg" width="13" height="13" alt="" /> Repositories</a>
 </p>
 
 <br />

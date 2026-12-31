@@ -305,6 +305,33 @@ def render_rule_svg(index: str, label: str) -> str:
     return _wrap_svg(width, height, f"{index} / {label}", lines)
 
 
+STACK_CATEGORY_ICONS: dict[str, str] = {
+    "FRONTEND": (
+        '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/>'
+        '<line x1="1.5" y1="6" x2="14.5" y2="6"/>'
+        '<line x1="6" y1="6" x2="6" y2="13.5"/>'
+    ),
+    "BACKEND & DATA": (
+        '<ellipse cx="8" cy="4" rx="5.5" ry="2.2"/>'
+        '<path d="M 2.5 4 L 2.5 12 C 2.5 13.2 4.96 14.2 8 14.2 C 11.04 14.2 13.5 13.2 13.5 12 L 13.5 4"/>'
+        '<path d="M 2.5 8 C 2.5 9.2 4.96 10.2 8 10.2 C 11.04 10.2 13.5 9.2 13.5 8"/>'
+    ),
+    "DATA SCIENCE & AI": (
+        '<circle cx="8" cy="3.2" r="1.6"/>'
+        '<circle cx="3.2" cy="12" r="1.6"/>'
+        '<circle cx="12.8" cy="12" r="1.6"/>'
+        '<line x1="7.2" y1="4.6" x2="4" y2="10.5"/>'
+        '<line x1="8.8" y1="4.6" x2="12" y2="10.5"/>'
+        '<line x1="4.9" y1="12" x2="11.1" y2="12"/>'
+    ),
+    "TOOLS": (
+        '<rect x="1.5" y="2.5" width="13" height="11" rx="2"/>'
+        '<path d="M 4.8 6.4 L 7.2 8.5 L 4.8 10.6"/>'
+        '<line x1="8.8" y1="10.6" x2="11.4" y2="10.6"/>'
+    ),
+}
+
+
 def render_stack_svg() -> str:
     """Render the 4-row categorized Stack index aligned to 880x196."""
     width, height = 880, 196
@@ -322,10 +349,12 @@ def render_stack_svg() -> str:
         )
 
     for row_y, (category, items) in zip(row_ys, STACK_ROWS):
+        icon_markup = STACK_CATEGORY_ICONS.get(category, "")
         lines.extend(
             [
-                f'<rect x="26" y="{row_y - 10}" width="2" height="11" rx="1" fill="{ACCENT_TEAL}"/>',
-                f'<text x="38" y="{row_y}" font-family="{FONT_MONO}" font-size="11" '
+                f'<g transform="translate(24, {row_y - 12})" fill="none" stroke="{ACCENT_TEAL}" '
+                f'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">{icon_markup}</g>',
+                f'<text x="48" y="{row_y}" font-family="{FONT_MONO}" font-size="11" '
                 f'font-weight="600" letter-spacing="1.4" fill="{TEXT_SECONDARY}">'
                 f"{_escape(category)}</text>",
                 f'<text x="230" y="{row_y}" font-family="{FONT_SANS}" font-size="13.5" '
