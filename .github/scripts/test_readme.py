@@ -42,11 +42,11 @@ ORDERED_SECTION_ASSETS = (
     "assets/banner.webp",
     "assets/masthead.svg",
     "assets/rule-projects.svg",
-    "assets/projects/frame-01-lead.png",
-    "assets/projects/frame-02.png",
-    "assets/projects/frame-03.png",
-    "assets/projects/frame-04.png",
-    "assets/projects/frame-05.png",
+    "assets/projects/ai-career-forge.png",
+    "assets/projects/ggv-pyq-hub.png",
+    "assets/projects/ai-document-risk-classifier.png",
+    "assets/projects/susi.png",
+    "assets/projects/neural-network-simulator.webp",
     "assets/rule-stack.svg",
     "assets/stack.svg",
     "assets/rule-stats.svg",
@@ -64,38 +64,38 @@ CONFIRMED_MASTHEAD_LINKS = (
 PROJECTS = (
     {
         "num": "01",
-        "title": "Sushil.dev",
-        "url": "https://github.com/sushil930/Sushil.dev",
-        "stack": "React · TypeScript · Tailwind CSS",
-        "image": "assets/projects/frame-01-lead.png",
-    },
-    {
-        "num": "02",
         "title": "AI-Career-Forge",
         "url": "https://github.com/sushil930/AI-Career-Forge",
         "stack": "React · TypeScript · Express · Firebase · Google Generative AI",
-        "image": "assets/projects/frame-02.png",
+        "image": "assets/projects/ai-career-forge.png",
+    },
+    {
+        "num": "02",
+        "title": "GGV PYQ Hub",
+        "url": "https://github.com/sushil930/ggv-pyq-hub",
+        "stack": "TypeScript · JavaScript · CSS",
+        "image": "assets/projects/ggv-pyq-hub.png",
     },
     {
         "num": "03",
-        "title": "House Price Intelligence System",
-        "url": "https://github.com/sushil930/house-price-intelligence-system",
-        "stack": "Python · Pandas · scikit-learn · Streamlit",
-        "image": "assets/projects/frame-03.png",
+        "title": "DocuGuard AI",
+        "url": "https://github.com/sushil930/AI_Document_Risk_Classifier",
+        "stack": "Python · FastAPI · TypeScript · Docker · LLM",
+        "image": "assets/projects/ai-document-risk-classifier.png",
     },
     {
         "num": "04",
-        "title": "dear-reader",
-        "url": "https://github.com/sushil930/dear-reader",
-        "stack": "React · TypeScript · Tailwind CSS · Express",
-        "image": "assets/projects/frame-04.png",
+        "title": "Susi",
+        "url": "https://github.com/sushil930/susi",
+        "stack": "Rust · GTK4 · libmpv",
+        "image": "assets/projects/susi.png",
     },
     {
         "num": "05",
-        "title": "PassKeyForge",
-        "url": "https://github.com/sushil930/PassKeyForge",
-        "stack": "JavaScript · Tailwind CSS · zxcvbn",
-        "image": "assets/projects/frame-05.png",
+        "title": "Neural Network Simulator",
+        "url": "https://github.com/sushil930/Neural-Network-simulators",
+        "stack": "React · TypeScript · Vite · Tailwind CSS",
+        "image": "assets/projects/neural-network-simulator.webp",
     },
 )
 
@@ -332,12 +332,13 @@ class TestReadme(unittest.TestCase):
                     f"Single-column asset {norm} must remain outside <table>",
                 )
 
-        # Find the 2x2 project grid table containing frame-02..frame-05
+        # Find the 2x2 project grid table containing PROJECTS[1]..PROJECTS[4]
+        grid_projects = PROJECTS[1:]
         grid_tables = [
             tbl
             for tbl in self.inspector.tables
             if any(
-                _normalize_rel_path(str(img)) == "assets/projects/frame-02.png"
+                _normalize_rel_path(str(img)) == grid_projects[0]["image"]
                 for row in tbl
                 for cell in row
                 for img in cell["imgs"]  # type: ignore[attr-defined]
@@ -353,8 +354,8 @@ class TestReadme(unittest.TestCase):
                 self.assertEqual(cell["valign"], "top", f"Cell ({row_idx},{col_idx}) missing valign=\"top\"")
 
         expected_grid = [
-            ["assets/projects/frame-02.png", "assets/projects/frame-03.png"],
-            ["assets/projects/frame-04.png", "assets/projects/frame-05.png"],
+            [grid_projects[0]["image"], grid_projects[1]["image"]],
+            [grid_projects[2]["image"], grid_projects[3]["image"]],
         ]
         actual_grid = [
             [_normalize_rel_path(str(cell["imgs"][0])) for cell in row]  # type: ignore[index]
@@ -363,7 +364,6 @@ class TestReadme(unittest.TestCase):
         self.assertEqual(actual_grid, expected_grid)
 
         # Verify each 2x2 cell pairs the right image with its matching metadata
-        grid_projects = PROJECTS[1:]
         flat_cells = [cell for row in grid for cell in row]
         for project, cell in zip(grid_projects, flat_cells):
             cell_text = "".join(cell["text"])  # type: ignore[arg-type]

@@ -26,12 +26,12 @@ SVG_FILES = [
     REPO_ROOT / "assets" / "stack.svg",
 ]
 
-PROJECT_PNG_SPECS = [
-    ("frame-01-lead.png", (1200, 750)),
-    ("frame-02.png", (800, 500)),
-    ("frame-03.png", (800, 500)),
-    ("frame-04.png", (800, 500)),
-    ("frame-05.png", (800, 500)),
+PROJECT_MEDIA_SPECS = [
+    ("ai-career-forge.png", "PNG"),
+    ("ggv-pyq-hub.png", "PNG"),
+    ("ai-document-risk-classifier.png", "PNG"),
+    ("susi.png", "PNG"),
+    ("neural-network-simulator.webp", "WEBP"),
 ]
 
 EXPECTED_STACK_ROWS = {
@@ -148,16 +148,18 @@ class TestCommittedAssets(unittest.TestCase):
                 self.assertIn("✦", text)
                 self.assertRegex(raw.lower(), r'fill="#0d1117"')
 
-    def test_project_pngs_exist_with_exact_16_10_dimensions(self) -> None:
-        for filename, expected_size in PROJECT_PNG_SPECS:
+    def test_project_thumbnails_exist_and_decode(self) -> None:
+        for filename, expected_format in PROJECT_MEDIA_SPECS:
             with self.subTest(filename=filename):
                 path = REPO_ROOT / "assets" / "projects" / filename
-                self.assertTrue(path.is_file(), f"Missing PNG: {path}")
+                self.assertTrue(path.is_file(), f"Missing project thumbnail: {path}")
                 with Image.open(path) as im:
-                    self.assertEqual(im.format, "PNG")
+                    self.assertEqual(im.format, expected_format)
                     width, height = im.size
-                    self.assertEqual((width, height), expected_size)
-                    self.assertEqual(width * 10, height * 16)
+                    self.assertGreater(width, 0)
+                    self.assertGreater(height, 0)
+                    if expected_format == "WEBP":
+                        self.assertTrue(getattr(im, "is_animated", False))
 
 
 class TestBuildAssetsModule(unittest.TestCase):

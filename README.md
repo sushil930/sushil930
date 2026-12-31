@@ -33,13 +33,13 @@
 <table>
   <tr>
     <td width="100%" valign="top">
-      <a href="https://github.com/sushil930/Sushil.dev"><img src="./assets/projects/frame-01-lead.png" alt="01 — Sushil.dev" width="100%" /></a>
+      <a href="https://github.com/sushil930/AI-Career-Forge"><img src="./assets/projects/ai-career-forge.png" alt="01 — AI-Career-Forge" width="100%" /></a>
       <br />
-      <sub><code>01</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/Sushil.dev">Sushil.dev</a></strong>
+      <sub><code>01</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/AI-Career-Forge">AI-Career-Forge</a></strong>
       <br />
-      Interactive portfolio — more than a portfolio, it's an experience you can play with.
+      Full-stack AI platform to build, analyse, and match resumes with job descriptions.
       <br />
-      <sub>React · TypeScript · Tailwind CSS</sub>
+      <sub>React · TypeScript · Express · Firebase · Google Generative AI</sub>
     </td>
   </tr>
 </table>
@@ -47,42 +47,42 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/sushil930/AI-Career-Forge"><img src="./assets/projects/frame-02.png" alt="02 — AI-Career-Forge" width="100%" /></a>
+      <a href="https://github.com/sushil930/ggv-pyq-hub"><img src="./assets/projects/ggv-pyq-hub.png" alt="02 — GGV PYQ Hub" width="100%" /></a>
       <br />
-      <sub><code>02</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/AI-Career-Forge">AI-Career-Forge</a></strong>
+      <sub><code>02</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/ggv-pyq-hub">GGV PYQ Hub</a></strong>
       <br />
-      Full-stack AI platform to build, analyse, and match resumes with job descriptions.
+      Previous year question papers portal for Guru Ghasidas Vishwavidyalaya (GGV).
       <br />
-      <sub>React · TypeScript · Express · Firebase · Google Generative AI</sub>
+      <sub>TypeScript · JavaScript · CSS</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/sushil930/house-price-intelligence-system"><img src="./assets/projects/frame-03.png" alt="03 — House Price Intelligence System" width="100%" /></a>
+      <a href="https://github.com/sushil930/AI_Document_Risk_Classifier"><img src="./assets/projects/ai-document-risk-classifier.png" alt="03 — DocuGuard AI" width="100%" /></a>
       <br />
-      <sub><code>03</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/house-price-intelligence-system">House Price Intelligence System</a></strong>
+      <sub><code>03</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/AI_Document_Risk_Classifier">DocuGuard AI</a></strong>
       <br />
-      End-to-end data science project on 13,320 Bengaluru house-price records — cleaning, outlier filtering, regression, and hypothesis testing.
+      Classifies business documents by review priority with optional Gemini/Groq reviews and grounded Q&amp;A.
       <br />
-      <sub>Python · Pandas · scikit-learn · Streamlit</sub>
+      <sub>Python · FastAPI · TypeScript · Docker · LLM</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/sushil930/dear-reader"><img src="./assets/projects/frame-04.png" alt="04 — dear-reader" width="100%" /></a>
+      <a href="https://github.com/sushil930/susi"><img src="./assets/projects/susi.png" alt="04 — Susi" width="100%" /></a>
       <br />
-      <sub><code>04</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/dear-reader">dear-reader</a></strong>
+      <sub><code>04</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/susi">Susi</a></strong>
       <br />
-      Calm, diary-style blog platform exploring psychology, self-awareness, and mindful living.
+      Lightweight dark-themed Linux video player with audio/subtitle switching, gesture controls, auto-hiding HUD, and draggable PiP.
       <br />
-      <sub>React · TypeScript · Tailwind CSS · Express</sub>
+      <sub>Rust · GTK4 · libmpv</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/sushil930/PassKeyForge"><img src="./assets/projects/frame-05.png" alt="05 — PassKeyForge" width="100%" /></a>
+      <a href="https://github.com/sushil930/Neural-Network-simulators"><img src="./assets/projects/neural-network-simulator.webp" alt="05 — Neural Network Simulator" width="100%" /></a>
       <br />
-      <sub><code>05</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/PassKeyForge">PassKeyForge</a></strong>
+      <sub><code>05</code></sub> &nbsp;<strong><a href="https://github.com/sushil930/Neural-Network-simulators">Neural Network Simulator</a></strong>
       <br />
-      Real-time password strength analyser with estimated crack-time feedback.
+      Interactive visualizer for exploring backpropagation, training phases, activations, gradients, and formulas via animated SVGs.
       <br />
-      <sub>JavaScript · Tailwind CSS · zxcvbn</sub>
+      <sub>React · TypeScript · Vite · Tailwind CSS</sub>
     </td>
   </tr>
 </table>
