@@ -566,6 +566,9 @@ class TestFetchAndCLI(unittest.TestCase):
             "cancel-in-progress: false",
             "secrets.GH_STATS_TOKEN || github.token",
             "[skip ci]",
+            'git fetch origin "$GITHUB_REF_NAME"',
+            'git rebase --strategy-option=theirs "origin/$GITHUB_REF_NAME"',
+            "for attempt in 1 2 3; do",
         ):
             self.assertIn(needle, wf_text)
 
