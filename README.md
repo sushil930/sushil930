@@ -109,3 +109,7 @@
 <p>
   <img src="./assets/stats.svg" alt="GitHub Telemetry" width="100%" />
 </p>
+
+<p>
+  <img src="./assets/streak.svg" alt="GitHub Contribution Streak" width="100%" />
+</p>

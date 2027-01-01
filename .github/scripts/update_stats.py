@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
 import http.client
 import json
 import os
@@ -16,6 +17,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "assets" / "stats.svg"
+DEFAULT_STREAK_OUTPUT = REPO_ROOT / "assets" / "streak.svg"
 DEFAULT_USERNAME = "sushil930"
 GRAPHQL_ENDPOINT = "https://api.github.com/graphql"
 
@@ -115,6 +117,40 @@ SAMPLE_STATS = {
     ],
     "weekly_counts": [11, 16, 13, 21, 18, 29, 15, 34, 24, 38, 27, 32],
 }
+
+
+STREAK_META_QUERY = """
+query ($login: String!) {
+  user(login: $login) {
+    createdAt
+    contributionsCollection {
+      contributionYears
+    }
+  }
+}
+""".strip()
+
+SAMPLE_STREAK = {
+    "total_contributions": 757,
+    "started_label": "22 Apr 2023 - Present",
+    "current_streak": 27,
+    "current_range": "4 Jun - 30 Jun",
+    "longest_streak": 27,
+    "longest_range": "4 Jun - 30 Jun",
+}
+
+
+@dataclass(frozen=True)
+class StreakStats:
+    """Lifetime GitHub contribution totals and streak statistics."""
+
+    username: str
+    total_contributions: int
+    started_label: str
+    current_streak: int
+    current_range: str
+    longest_streak: int
+    longest_range: str
 
 
 class GitHubStatsError(RuntimeError):
@@ -564,9 +600,301 @@ def _build_sample_snapshot(username: str) -> StatsSnapshot:
     )
 
 
+def _format_day(d: date, *, include_year: bool = False) -> str:
+    """Format a date as '4 Jun' or '22 Apr 2023' without leading zero on day."""
+    month = d.strftime("%b")
+    return f"{d.day} {month} {d.year}" if include_year else f"{d.day} {month}"
+
+
+def _format_streak_range(start: date, end: date, ref_year: int) -> str:
+    """Format a streak span concisely, showing years when outside ref_year or cross-year."""
+    if start == end:
+        return _format_day(start, include_year=(start.year != ref_year))
+    if start.year != end.year:
+        return f"{_format_day(start, include_year=True)} - {_format_day(end, include_year=True)}"
+    show_year = end.year != ref_year
+    return f"{_format_day(start, include_year=show_year)} - {_format_day(end, include_year=show_year)}"
+
+
+def compute_streak_stats(
+    daily_counts: dict[str, int],
+    created_at: str,
+    today: date | None = None,
+    username: str = DEFAULT_USERNAME,
+) -> StreakStats:
+    """Compute lifetime total contributions, current streak, and longest streak."""
+    ref_today = today or datetime.now(timezone.utc).date()
+
+    # Parse account creation date for the 'Total Contributions' span label.
+    joined_label = "Present"
+    if created_at:
+        try:
+            joined_dt = date.fromisoformat(created_at[:10])
+            joined_label = f"{_format_day(joined_dt, include_year=True)} - Present"
+        except ValueError:
+            joined_label = "Present"
+
+    parsed_days: dict[date, int] = {}
+    for raw_date, raw_count in daily_counts.items():
+        try:
+            d = date.fromisoformat(str(raw_date)[:10])
+        except ValueError:
+            continue
+        if d > ref_today:
+            continue
+        count = max(0, int(raw_count or 0))
+        parsed_days[d] = max(parsed_days.get(d, 0), count)
+
+    total_contributions = sum(parsed_days.values())
+
+    active_dates = sorted(d for d, count in parsed_days.items() if count > 0)
+    if not active_dates:
+        return StreakStats(
+            username=username,
+            total_contributions=total_contributions,
+            started_label=joined_label,
+            current_streak=0,
+            current_range="No active streak",
+            longest_streak=0,
+            longest_range="No contributions yet",
+        )
+
+    # Compute longest consecutive active streak across all dates.
+    longest_len = 0
+    longest_start = active_dates[0]
+    longest_end = active_dates[0]
+    run_start = active_dates[0]
+    prev = active_dates[0]
+    for cur in active_dates[1:]:
+        if cur == prev + timedelta(days=1):
+            prev = cur
+            continue
+        run_len = (prev - run_start).days + 1
+        if run_len >= longest_len:
+            longest_len = run_len
+            longest_start, longest_end = run_start, prev
+        run_start = cur
+        prev = cur
+    run_len = (prev - run_start).days + 1
+    if run_len >= longest_len:
+        longest_len = run_len
+        longest_start, longest_end = run_start, prev
+
+    # Compute current active streak (allows today to be 0 if yesterday was active).
+    current_end: date | None = None
+    if parsed_days.get(ref_today, 0) > 0:
+        current_end = ref_today
+    elif parsed_days.get(ref_today - timedelta(days=1), 0) > 0:
+        current_end = ref_today - timedelta(days=1)
+
+    if current_end is None:
+        current_len = 0
+        current_range = "No active streak"
+    else:
+        current_start = current_end
+        while parsed_days.get(current_start - timedelta(days=1), 0) > 0:
+            current_start -= timedelta(days=1)
+        current_len = (current_end - current_start).days + 1
+        current_range = _format_streak_range(current_start, current_end, ref_today.year)
+
+    return StreakStats(
+        username=username,
+        total_contributions=total_contributions,
+        started_label=joined_label,
+        current_streak=current_len,
+        current_range=current_range,
+        longest_streak=longest_len,
+        longest_range=_format_streak_range(longest_start, longest_end, ref_today.year),
+    )
+
+
+def _run_graphql(
+    query: str,
+    variables: dict,
+    headers: dict[str, str],
+    run_transport: Callable[[bytes, dict[str, str]], dict],
+) -> dict:
+    """Execute one GraphQL request and validate response shape and errors."""
+    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+    try:
+        response = run_transport(payload, headers)
+    except GitHubStatsError:
+        raise
+    except (
+        urllib.error.HTTPError,
+        urllib.error.URLError,
+        http.client.HTTPException,
+        TimeoutError,
+        OSError,
+        ValueError,
+    ) as exc:
+        raise GitHubStatsError(f"GitHub GraphQL request failed: {exc}") from exc
+
+    if not isinstance(response, dict):
+        raise GitHubStatsError("GitHub GraphQL response must be a JSON object.")
+    if response.get("errors"):
+        raise GitHubStatsError(f"GitHub GraphQL returned errors: {response['errors']}")
+    return response
+
+
+def fetch_streak_stats(
+    username: str,
+    token: str,
+    transport: Callable[[bytes, dict[str, str]], dict] | None = None,
+    today: date | None = None,
+) -> StreakStats:
+    """Fetch lifetime contributions across every contribution year since account creation."""
+    clean_user = username.strip()
+    clean_token = token.strip()
+    if not clean_user:
+        raise GitHubStatsError("GitHub username must be non-empty.")
+    if not clean_token:
+        raise GitHubStatsError("GitHub token is required for live streak fetch.")
+
+    run_transport = transport or _default_transport
+    headers = {
+        "Authorization": f"Bearer {clean_token}",
+        "Content-Type": "application/json",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "sushil930-profile-stats",
+    }
+
+    meta_resp = _run_graphql(STREAK_META_QUERY, {"login": clean_user}, headers, run_transport)
+    user = (meta_resp.get("data") or {}).get("user")
+    if not isinstance(user, dict):
+        raise GitHubStatsError(f"GitHub user '{clean_user}' not found in GraphQL response.")
+
+    created_at = str(user.get("createdAt") or "")
+    years_raw = (user.get("contributionsCollection") or {}).get("contributionYears") or []
+    years = sorted({int(y) for y in years_raw if isinstance(y, int) or str(y).isdigit()})
+
+    ref_today = today or datetime.now(timezone.utc).date()
+    if not years and created_at:
+        try:
+            start_yr = int(created_at[:4])
+            years = list(range(start_yr, ref_today.year + 1))
+        except ValueError:
+            years = [ref_today.year]
+    if not years:
+        years = [ref_today.year]
+
+    # Batch up to 5 years per GraphQL query to keep payloads compact and avoid API timeouts.
+    daily_counts: dict[str, int] = {}
+    for chunk_start in range(0, len(years), 5):
+        chunk = years[chunk_start : chunk_start + 5]
+        year_blocks = "\n".join(
+            f'    y{yr}: contributionsCollection(from: "{yr}-01-01T00:00:00Z", to: "{yr}-12-31T23:59:59Z") {{\n'
+            "      contributionCalendar {\n"
+            "        weeks {\n"
+            "          contributionDays {\n"
+            "            date\n"
+            "            contributionCount\n"
+            "          }\n"
+            "        }\n"
+            "      }\n"
+            "    }"
+            for yr in chunk
+        )
+        batch_query = f"query ($login: String!) {{\n  user(login: $login) {{\n{year_blocks}\n  }}\n}}"
+        batch_resp = _run_graphql(batch_query, {"login": clean_user}, headers, run_transport)
+        batch_user = (batch_resp.get("data") or {}).get("user") or {}
+        for yr in chunk:
+            cc = batch_user.get(f"y{yr}") or {}
+            weeks = (cc.get("contributionCalendar") or {}).get("weeks") or []
+            for week in weeks:
+                if not isinstance(week, dict):
+                    continue
+                for day in week.get("contributionDays") or []:
+                    if not isinstance(day, dict):
+                        continue
+                    d_str = str(day.get("date") or "").strip()
+                    if d_str:
+                        cnt = max(0, int(day.get("contributionCount") or 0))
+                        daily_counts[d_str] = max(daily_counts.get(d_str, 0), cnt)
+
+    return compute_streak_stats(daily_counts, created_at, today=ref_today, username=clean_user)
+
+
+def render_streak_svg(streak: StreakStats) -> str:
+    """Render an 880x184 Camo-safe 3-column streak card in our #0d1117 / #4ecdc4 system."""
+    width, height = 880, 184
+    aria_label = f"GitHub Contribution Streak for {streak.username or DEFAULT_USERNAME}"
+    ring_cx, ring_cy, ring_r = 440, 74, 41
+
+    # Circular ring with an open gap at the top centered around x=440 for the flame mark.
+    ring_path = (
+        f"M {ring_cx - 16} {ring_cy - 37.7} "
+        f"A {ring_r} {ring_r} 0 1 0 {ring_cx + 16} {ring_cy - 37.7}"
+    )
+
+    body_lines: list[str] = [
+        f'<rect x="0" y="0" width="{width}" height="{height}" fill="{BG_CANVAS}"/>',
+        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="6" '
+        f'fill="none" stroke="{BORDER_STRUCTURAL}" stroke-width="1"/>',
+        f'<line x1="293" y1="24" x2="293" y2="160" stroke="{BORDER_SUBTLE}" stroke-width="1"/>',
+        f'<line x1="587" y1="24" x2="587" y2="160" stroke="{BORDER_SUBTLE}" stroke-width="1"/>',
+        # Column 1: Total Contributions
+        f'<text x="146.5" y="84" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="40" font-weight="700" fill="{ACCENT_TEAL}">'
+        f"{_escape(f'{max(0, int(streak.total_contributions)):,}')}</text>",
+        f'<text x="146.5" y="118" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="14" font-weight="500" fill="{TEXT_PRIMARY}">Total Contributions</text>',
+        f'<text x="146.5" y="142" text-anchor="middle" font-family="{FONT_MONO}" '
+        f'font-size="11.5" fill="{TEXT_SECONDARY}">{_escape(streak.started_label)}</text>',
+        # Column 2: Current Streak (ring + flame)
+        f'<path d="{ring_path}" fill="none" stroke="{ACCENT_TEAL}" stroke-width="4" '
+        f'stroke-linecap="round"/>',
+        f'<g transform="translate({ring_cx - 10}, {ring_cy - 52}) scale(0.85)" fill="none" '
+        f'stroke="{ACCENT_TEAL}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+        f'<path d="M 12 2.5 C 12.6 6.2 16.5 8 16.5 12.5 C 16.5 15.8 14.3 18.5 11.5 18.5 '
+        f'C 8.7 18.5 6.5 16 6.5 12.8 C 6.5 10.6 7.8 9 8.7 7.8 C 8.8 9.2 9.5 10 10.3 10.1 '
+        f'C 10.5 7.4 10.9 5.1 12 2.5 Z"/>'
+        f'<path d="M 11.6 18.5 C 10.3 18.5 9.5 17.4 9.5 16.1 C 9.5 14.6 10.7 13.7 11.6 12.6 '
+        f'C 12.5 13.7 13.6 14.6 13.6 16.1 C 13.6 17.4 12.9 18.5 11.6 18.5 Z" '
+        f'fill="{ACCENT_TEAL}" stroke="none"/></g>',
+        f'<text x="{ring_cx}" y="{ring_cy + 12}" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="36" font-weight="700" fill="{ACCENT_TEAL}">'
+        f"{_escape(f'{max(0, int(streak.current_streak)):,}')}</text>",
+        f'<text x="{ring_cx}" y="138" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="14" font-weight="700" fill="{TEXT_PRIMARY}">Current Streak</text>',
+        f'<text x="{ring_cx}" y="160" text-anchor="middle" font-family="{FONT_MONO}" '
+        f'font-size="11.5" fill="{TEXT_SECONDARY}">{_escape(streak.current_range)}</text>',
+        # Column 3: Longest Streak
+        f'<text x="733.5" y="84" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="40" font-weight="700" fill="{ACCENT_TEAL}">'
+        f"{_escape(f'{max(0, int(streak.longest_streak)):,}')}</text>",
+        f'<text x="733.5" y="118" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="14" font-weight="500" fill="{TEXT_PRIMARY}">Longest Streak</text>',
+        f'<text x="733.5" y="142" text-anchor="middle" font-family="{FONT_MONO}" '
+        f'font-size="11.5" fill="{TEXT_SECONDARY}">{_escape(streak.longest_range)}</text>',
+    ]
+
+    inner = "\n  ".join(body_lines)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="{width}" height="{height}" role="img" aria-label="{_escape(aria_label)}">\n'
+        f"  {inner}\n"
+        "</svg>\n"
+    )
+
+
+def _build_sample_streak(username: str) -> StreakStats:
+    """Create a deterministic offline streak card snapshot."""
+    return StreakStats(
+        username=username,
+        total_contributions=int(SAMPLE_STREAK["total_contributions"]),
+        started_label=str(SAMPLE_STREAK["started_label"]),
+        current_streak=int(SAMPLE_STREAK["current_streak"]),
+        current_range=str(SAMPLE_STREAK["current_range"]),
+        longest_streak=int(SAMPLE_STREAK["longest_streak"]),
+        longest_range=str(SAMPLE_STREAK["longest_range"]),
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for generating assets/stats.svg."""
-    parser = argparse.ArgumentParser(description="Generate GitHub profile telemetry SVG.")
+    """CLI entry point for generating assets/stats.svg (and optional assets/streak.svg)."""
+    parser = argparse.ArgumentParser(description="Generate GitHub profile telemetry SVGs.")
     parser.add_argument(
         "--username",
         default=DEFAULT_USERNAME,
@@ -579,6 +907,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Destination SVG file path (default: assets/stats.svg).",
     )
     parser.add_argument(
+        "--streak-output",
+        type=Path,
+        default=None,
+        help="Optional destination SVG file path for lifetime contributions & streak card.",
+    )
+    parser.add_argument(
         "--sample",
         action="store_true",
         help="Render deterministic offline sample stats without calling GitHub API.",
@@ -587,6 +921,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.sample:
         snapshot = _build_sample_snapshot(args.username)
+        streak = _build_sample_streak(args.username) if args.streak_output else None
     else:
         token = ""
         for env_key in ("GH_STATS_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"):
@@ -602,6 +937,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         try:
             snapshot = fetch_github_stats(args.username, token)
+            streak = fetch_streak_stats(args.username, token) if args.streak_output else None
         except GitHubStatsError as exc:
             print(f"Error fetching GitHub stats: {exc}", file=sys.stderr)
             return 1
@@ -610,6 +946,11 @@ def main(argv: list[str] | None = None) -> int:
     output_path: Path = args.output
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(svg_text, encoding="utf-8")
+
+    if args.streak_output and streak is not None:
+        streak_svg = render_streak_svg(streak)
+        args.streak_output.parent.mkdir(parents=True, exist_ok=True)
+        args.streak_output.write_text(streak_svg, encoding="utf-8")
     return 0
 
 

@@ -560,6 +560,8 @@ class TestFetchAndCLI(unittest.TestCase):
             "workflow_dispatch",
             "paths-ignore",
             "assets/stats.svg",
+            "assets/streak.svg",
+            "--streak-output assets/streak.svg",
             "contents: write",
             "concurrency:",
             "group: update-stats",
@@ -581,6 +583,143 @@ class TestFetchAndCLI(unittest.TestCase):
         self.assertTrue(_has_bg_rect(root, "#0d1117"))
         text = _collect_text(root)
         for label in ("OVERVIEW", "LANGUAGES", "12-WEEK RHYTHM", "Contributions", "Pull Requests", "Repositories", "Stars"):
+            self.assertIn(label, text)
+
+
+class TestStreakStats(unittest.TestCase):
+    """Validate lifetime contribution totals, streak calculations, and streak SVG."""
+
+    def test_compute_streak_stats_active_yesterday_and_cross_year_longest(self) -> None:
+        from datetime import date
+        import update_stats  # noqa: PLC0415
+
+        days = {
+            "2025-12-30": 2,
+            "2025-12-31": 4,
+            "2026-01-01": 1,
+            "2026-01-02": 3,
+            "2026-01-03": 2,
+            "2026-06-08": 5,
+            "2026-06-09": 1,
+            "2026-06-10": 0,
+        }
+        stats = update_stats.compute_streak_stats(
+            days,
+            created_at="2023-04-22T10:15:00Z",
+            today=date(2026, 6, 10),
+            username="sushil930",
+        )
+        self.assertEqual(stats.total_contributions, 18)
+        self.assertEqual(stats.started_label, "22 Apr 2023 - Present")
+        self.assertEqual(stats.current_streak, 2)
+        self.assertEqual(stats.current_range, "8 Jun - 9 Jun")
+        self.assertEqual(stats.longest_streak, 5)
+        self.assertEqual(stats.longest_range, "30 Dec 2025 - 3 Jan 2026")
+
+    def test_compute_streak_stats_zero_and_broken_streak(self) -> None:
+        from datetime import date
+        import update_stats  # noqa: PLC0415
+
+        empty = update_stats.compute_streak_stats({}, "2024-01-10T00:00:00Z", today=date(2026, 1, 1))
+        self.assertEqual(empty.total_contributions, 0)
+        self.assertEqual(empty.current_streak, 0)
+        self.assertEqual(empty.longest_streak, 0)
+        self.assertEqual(empty.current_range, "No active streak")
+
+        broken = update_stats.compute_streak_stats(
+            {"2025-12-28": 3, "2025-12-29": 2},
+            "2024-01-10T00:00:00Z",
+            today=date(2026, 1, 1),
+        )
+        self.assertEqual(broken.current_streak, 0)
+        self.assertEqual(broken.longest_streak, 2)
+        self.assertEqual(broken.longest_range, "28 Dec 2025 - 29 Dec 2025")
+
+    def test_fetch_streak_stats_batches_years(self) -> None:
+        from datetime import date
+        import update_stats  # noqa: PLC0415
+
+        calls = []
+
+        def fake_transport(payload: bytes, headers: dict[str, str]) -> dict:
+            del headers
+            body = json.loads(payload.decode("utf-8"))
+            calls.append(body["query"])
+            if "contributionYears" in body["query"]:
+                return {
+                    "data": {
+                        "user": {
+                            "createdAt": "2024-03-01T00:00:00Z",
+                            "contributionsCollection": {"contributionYears": [2024, 2025]},
+                        }
+                    }
+                }
+            return {
+                "data": {
+                    "user": {
+                        "y2024": {
+                            "contributionCalendar": {
+                                "weeks": [
+                                    {"contributionDays": [{"date": "2024-12-31", "contributionCount": 3}]}
+                                ]
+                            }
+                        },
+                        "y2025": {
+                            "contributionCalendar": {
+                                "weeks": [
+                                    {
+                                        "contributionDays": [
+                                            {"date": "2025-01-01", "contributionCount": 4},
+                                            {"date": "2025-01-02", "contributionCount": 2},
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                    }
+                }
+            }
+
+        res = update_stats.fetch_streak_stats(
+            "sushil930",
+            "test-token",
+            transport=fake_transport,
+            today=date(2025, 1, 2),
+        )
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(res.total_contributions, 9)
+        self.assertEqual(res.current_streak, 3)
+        self.assertEqual(res.longest_streak, 3)
+        self.assertEqual(res.started_label, "1 Mar 2024 - Present")
+
+    def test_render_streak_svg_and_cli_flag(self) -> None:
+        import update_stats  # noqa: PLC0415
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            stats_out = Path(tmpdir) / "stats.svg"
+            streak_out = Path(tmpdir) / "streak.svg"
+            rc = update_stats.main(
+                ["--sample", "--output", str(stats_out), "--streak-output", str(streak_out)]
+            )
+            self.assertEqual(rc, 0)
+            self.assertTrue(streak_out.is_file())
+            raw = streak_out.read_text(encoding="utf-8")
+            root = _assert_camo_safe_svg(self, raw)
+            self.assertEqual(root.attrib.get("viewBox"), "0 0 880 184")
+            self.assertTrue(_has_bg_rect(root, "#0d1117"))
+            text = _collect_text(root)
+            for expected in ("Total Contributions", "Current Streak", "Longest Streak"):
+                self.assertIn(expected, text)
+
+    def test_committed_streak_svg_is_valid_and_camo_safe(self) -> None:
+        streak_svg_path = REPO_ROOT / "assets" / "streak.svg"
+        self.assertTrue(streak_svg_path.is_file(), f"Missing SVG: {streak_svg_path}")
+        raw = streak_svg_path.read_text(encoding="utf-8")
+        root = _assert_camo_safe_svg(self, raw)
+        self.assertEqual(root.attrib.get("viewBox"), "0 0 880 184")
+        self.assertTrue(_has_bg_rect(root, "#0d1117"))
+        text = _collect_text(root)
+        for label in ("Total Contributions", "Current Streak", "Longest Streak"):
             self.assertIn(label, text)
 
 

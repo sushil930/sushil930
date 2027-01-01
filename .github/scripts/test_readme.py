@@ -36,6 +36,7 @@ SINGLE_COLUMN_ASSETS = (
     "assets/stack.svg",
     "assets/rule-stats.svg",
     "assets/stats.svg",
+    "assets/streak.svg",
 )
 
 ORDERED_SECTION_ASSETS = (
@@ -51,6 +52,7 @@ ORDERED_SECTION_ASSETS = (
     "assets/stack.svg",
     "assets/rule-stats.svg",
     "assets/stats.svg",
+    "assets/streak.svg",
 )
 
 CONFIRMED_MASTHEAD_LINKS = (

@@ -9,6 +9,7 @@ on:
       - main
     paths-ignore:
       - "assets/stats.svg"
+      - "assets/streak.svg"
 
 permissions:
   contents: write
@@ -29,20 +30,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate GitHub stats SVG
+      - name: Generate GitHub stats SVGs
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN || github.token }}
-        run: python3 -B .github/scripts/update_stats.py --username "${{ github.repository_owner }}" --output assets/stats.svg
+        run: python3 -B .github/scripts/update_stats.py --username "${{ github.repository_owner }}" --output assets/stats.svg --streak-output assets/streak.svg
 
-      - name: Commit updated stats SVG
+      - name: Commit updated stats SVGs
         run: |
-          if git diff --quiet -- assets/stats.svg; then
-            echo "No changes to assets/stats.svg"
+          if git diff --quiet -- assets/stats.svg assets/streak.svg && [ -z "$(git ls-files --others --exclude-standard -- assets/stats.svg assets/streak.svg)" ]; then
+            echo "No changes to stats SVGs"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/stats.svg
+          git add assets/stats.svg assets/streak.svg
           git commit -m "chore: update automated GitHub stats [skip ci]"
           for attempt in 1 2 3; do
             git fetch origin "$GITHUB_REF_NAME"
